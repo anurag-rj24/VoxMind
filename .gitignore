@@ -2,6 +2,12 @@
 .env
 *.env
 
+# Local SQLite database & runtime data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
 # Python bytecode
 __pycache__/
 *.py[cod]
@@ -16,6 +22,7 @@ venv/
 .venv/
 env/
 
-# IDE files
+# IDE & OS files
 .vscode/
 .idea/
+.DS_Store
