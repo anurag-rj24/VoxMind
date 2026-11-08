@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Tasks & Reminders{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>Tasks &amp; Reminders</h1>
+  <p class="muted">Create tasks via the web dashboard or by saying <code>remind me to &lt;task&gt;</code> in the console.</p>
+</section>
+
+<div class="two-col">
+  <section class="panel" aria-labelledby="add-task-heading">
+    <h2 id="add-task-heading">Create Task</h2>
+    <form action="{{ url_for('notes_workspace') }}" method="POST" class="stack-form">
+      <div class="field">
+        <label for="task-title">Task Title <span aria-hidden="true">*</span></label>
+        <input type="text" id="task-title" name="title" placeholder="e.g. Deploy API container" required maxlength="160">
+      </div>
+      <div class="field">
+        <label for="task-details">Details</label>
+        <textarea id="task-details" name="details" rows="3" placeholder="Optional context or notes..." maxlength="500"></textarea>
+      </div>
+      <div class="field">
+        <label for="task-priority">Priority</label>
+        <select id="task-priority" name="priority">
+          <option value="HIGH">High</option>
+          <option value="MEDIUM" selected>Medium</option>
+          <option value="LOW">Low</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="task-due">Due Date (Optional)</label>
+        <input type="date" id="task-due" name="due_date">
+      </div>
+      <button type="submit" class="btn btn-primary">Add Task</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="tasks-list-heading">
+    <div class="panel-head">
+      <h2 id="tasks-list-heading">Task Queue ({{ notes|length }})</h2>
+      <div class="filter-links">
+        <a href="{{ url_for('notes_workspace', status='ALL') }}" class="chip {% if status_filter == 'ALL' %}chip-active{% endif %}">All</a>
+        <a href="{{ url_for('notes_workspace', status='PENDING') }}" class="chip {% if status_filter == 'PENDING' %}chip-active{% endif %}">Pending</a>
+        <a href="{{ url_for('notes_workspace', status='COMPLETED') }}" class="chip {% if status_filter == 'COMPLETED' %}chip-active{% endif %}">Completed</a>
+      </div>
+    </div>
+
+    {% if notes %}
+      <ul class="feed-list">
+        {% for note in notes %}
+          <li class="feed-item">
+            <div class="feed-top">
+              <strong>{{ note.title }}</strong>
+              <div class="badge-group">
+                <span class="badge badge-priority-{{ note.priority|lower }}">{{ note.priority }}</span>
+                <span class="badge {% if note.status == 'COMPLETED' %}badge-ok{% else %}badge-warn{% endif %}">{{ note.status }}</span>
+              </div>
+            </div>
+            {% if note.details %}
+              <p class="muted">{{ note.details }}</p>
+            {% endif %}
+            <div class="row-actions">
+              <form action="{{ url_for('toggle_note', note_id=note.id) }}" method="POST">
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  {% if note.status == 'PENDING' %}Mark Completed{% else %}Reopen{% endif %}
+                </button>
+              </form>
+              <form action="{{ url_for('remove_note', note_id=note.id) }}" method="POST">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No tasks match the selected filter.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

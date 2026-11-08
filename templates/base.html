@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ app_name }}{% endblock %} | {{ app_tagline }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">VM</span>
+        <div>
+          <div class="brand-title">{{ app_name }}</div>
+          <div class="brand-sub">Automation Platform</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if current_path == '/' %}active{% endif %}">
+          Command Console
+        </a>
+        <a href="{{ url_for('media_library') }}" class="nav-link {% if current_path.startswith('/media') %}active{% endif %}">
+          Media &amp; Shortcuts
+        </a>
+        <a href="{{ url_for('notes_workspace') }}" class="nav-link {% if current_path.startswith('/notes') %}active{% endif %}">
+          Tasks &amp; Reminders
+          {% if pending_notes_count %}
+            <span class="pill-count">{{ pending_notes_count }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('command_history') }}" class="nav-link {% if current_path.startswith('/history') %}active{% endif %}">
+          Execution History
+        </a>
+        <a href="{{ url_for('settings_view') }}" class="nav-link {% if current_path.startswith('/settings') %}active{% endif %}">
+          Settings &amp; Audit
+        </a>
+      </nav>
+
+      <div class="sidebar-status">
+        <div class="status-row">
+          <span>Gemini AI</span>
+          <span class="badge {% if gemini_configured %}badge-ok{% else %}badge-warn{% endif %}">
+            {% if gemini_configured %}Active{% else %}Offline{% endif %}
+          </span>
+        </div>
+        <div class="status-row">
+          <span>News Feed</span>
+          <span class="badge badge-ok">
+            {% if news_configured %}NewsAPI{% else %}Live RSS{% endif %}
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div>
+          <p class="topbar-kicker">{{ app_tagline }}</p>
+        </div>
+        <div class="topbar-actions">
+          <a href="{{ url_for('api_health') }}" class="btn btn-secondary" target="_blank" rel="noopener">API Health</a>
+          <button type="button" id="theme-toggle" class="btn btn-secondary" aria-pressed="false">
+            Toggle Theme
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="footer">
+        <span>{{ app_name }} &mdash; Modular Python Voice &amp; Automation Engine</span>
+        <span>Gemini AI &bull; SQLite Persisted &bull; Voice &amp; Web Ready</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

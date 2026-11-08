@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Execution History{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>Command Execution History</h1>
+  <p class="muted">Search, filter by intent, or export your full assistant execution ledger to CSV.</p>
+</section>
+
+<section class="panel" aria-labelledby="history-heading">
+  <div class="panel-head">
+    <h2 id="history-heading">Execution Ledger ({{ records|length }})</h2>
+    <a href="{{ url_for('export_history_csv', intent=intent_filter, q=query) }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+
+  <search>
+    <form action="{{ url_for('command_history') }}" method="GET" class="filter-bar">
+      <label for="history-q" class="visually-hidden">Search command history</label>
+      <input type="search" id="history-q" name="q" value="{{ query }}" placeholder="Search commands or responses...">
+      <label for="history-intent" class="visually-hidden">Filter by intent</label>
+      <select id="history-intent" name="intent">
+        {% for opt in ['ALL', 'AI_QUERY', 'WEB_OPEN', 'MEDIA_PLAY', 'NEWS', 'NOTE_CREATE', 'NOTE_LIST', 'MATH', 'TIME_DATE', 'SYSTEM_INFO', 'HELP'] %}
+          <option value="{{ opt }}" {% if intent_filter == opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+  </search>
+
+  {% if records %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Command</th>
+            <th>Intent</th>
+            <th>Response</th>
+            <th>Source</th>
+            <th>Latency</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rec in records %}
+            <tr>
+              <td>#{{ rec.id }}</td>
+              <td>{{ rec.command_text }}</td>
+              <td><span class="badge badge-info">{{ rec.intent }}</span></td>
+              <td>{{ rec.response_text }}</td>
+              <td>{{ rec.source }} ({{ rec.status }})</td>
+              <td>{{ rec.latency_ms }} ms</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No matching command records found.</p>
+  {% endif %}
+</section>
+{% endblock %}

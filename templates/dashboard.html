@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Command Console{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>Command Console</h1>
+  <p class="muted">Speak or type commands to launch shortcuts, manage tasks, fetch headlines, or query Gemini AI.</p>
+</section>
+
+<section class="kpi-grid" aria-label="Platform Metrics">
+  <article class="kpi-card">
+    <span class="kpi-label">Commands Executed</span>
+    <strong class="kpi-value">{{ stats.total_commands }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Avg Latency</span>
+    <strong class="kpi-value">{{ stats.avg_latency_ms }} ms</strong>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Saved Bookmarks</span>
+    <strong class="kpi-value">{{ stats.total_media }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Pending Tasks</span>
+    <strong class="kpi-value">{{ stats.pending_notes }}</strong>
+  </article>
+</section>
+
+<section class="panel command-panel" aria-labelledby="console-heading">
+  <div class="panel-head">
+    <h2 id="console-heading">Interactive Voice &amp; Command Assistant</h2>
+    <div class="voice-toolbar">
+      <button type="button" id="tts-toggle" class="btn btn-secondary btn-sm" aria-pressed="true">Voice Reply: On</button>
+      <button type="button" id="loop-btn" class="btn btn-secondary btn-sm" aria-pressed="false" hidden>Hands-Free Loop: Off</button>
+      <form action="{{ url_for('reset_conversation') }}" method="POST">
+        <button type="submit" class="btn btn-secondary btn-sm">Clear Context</button>
+      </form>
+    </div>
+  </div>
+
+  <form id="command-form" action="{{ url_for('submit_command') }}" method="POST" class="command-form">
+    <label for="command-input" class="visually-hidden">Enter a command for VoxMind</label>
+    <input
+      type="text"
+      id="command-input"
+      name="command"
+      placeholder="Speak or type: 'open github', 'play skyfall', 'remind me to review PRs', 'calculate 24 * 7'..."
+      autocomplete="off"
+      enterkeyhint="send"
+      required
+    >
+    <button type="button" id="voice-btn" class="btn btn-secondary" hidden>Speak Command</button>
+    <button type="button" id="gemini-mic-btn" class="btn btn-secondary" hidden>Gemini Mic</button>
+    <button type="submit" id="send-command-btn" class="btn btn-primary">Execute</button>
+  </form>
+
+  <p id="voice-status" class="voice-status muted" role="status" aria-live="polite" hidden></p>
+
+  <div class="quick-pills" aria-label="Quick Sample Commands">
+    <button type="button" class="chip" data-command="help">help</button>
+    <button type="button" class="chip" data-command="time">time</button>
+    <button type="button" class="chip" data-command="system status">system status</button>
+    <button type="button" class="chip" data-command="calculate (48 * 12) / 3">calculate (48 * 12) / 3</button>
+    <button type="button" class="chip" data-command="play skyfall">play skyfall</button>
+    <button type="button" class="chip" data-command="list tasks">list tasks</button>
+    <button type="button" class="chip" data-command="news">news</button>
+  </div>
+
+  <div id="live-response" class="live-response" role="status" aria-live="polite" hidden>
+    <div class="live-meta">
+      <span id="live-intent" class="badge badge-info">INTENT</span>
+      <span id="live-latency" class="muted">0 ms</span>
+    </div>
+    <p id="live-text"></p>
+    <div id="live-action-wrap" hidden>
+      <a id="live-action-link" href="#" target="_blank" rel="noopener" class="btn btn-secondary">Open Target URL</a>
+    </div>
+    <ul id="live-articles" class="article-list" hidden></ul>
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="panel" aria-labelledby="recent-heading">
+    <div class="panel-head">
+      <h2 id="recent-heading">Recent Executions</h2>
+      <a href="{{ url_for('command_history') }}" class="text-link">View all</a>
+    </div>
+    {% if recent_commands %}
+      <ul class="feed-list">
+        {% for item in recent_commands %}
+          <li class="feed-item">
+            <div class="feed-top">
+              <strong>{{ item.command_text }}</strong>
+              <span class="badge badge-info">{{ item.intent }}</span>
+            </div>
+            <p class="muted">{{ item.response_text }}</p>
+            <span class="meta-line">{{ item.source }} &bull; {{ item.status }} &bull; {{ item.latency_ms }} ms</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No commands executed yet. Run your first command above.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="shortcuts-heading">
+    <div class="panel-head">
+      <h2 id="shortcuts-heading">Top Shortcuts &amp; Pending Tasks</h2>
+      <a href="{{ url_for('media_library') }}" class="text-link">Manage</a>
+    </div>
+
+    <div class="shortcut-grid">
+      {% for bm in quick_bookmarks %}
+        <a href="{{ bm.url }}" target="_blank" rel="noopener" class="shortcut-card">
+          <span class="shortcut-alias">{{ bm.alias }}</span>
+          <span class="shortcut-title">{{ bm.title }}</span>
+        </a>
+      {% endfor %}
+    </div>
+
+    <h3 class="sub-heading">Pending Tasks</h3>
+    {% if pending_notes %}
+      <ul class="compact-list">
+        {% for note in pending_notes %}
+          <li>
+            <span class="badge badge-priority-{{ note.priority|lower }}">{{ note.priority }}</span>
+            <span>{{ note.title }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">All tasks completed.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Media & Shortcuts{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>Media &amp; Web Shortcuts</h1>
+  <p class="muted">Manage voice-activated music tracks and web portal bookmarks stored in SQLite.</p>
+</section>
+
+<div class="two-col">
+  <section class="panel" aria-labelledby="add-bookmark-heading">
+    <h2 id="add-bookmark-heading">Add New Shortcut</h2>
+    <form action="{{ url_for('media_library') }}" method="POST" class="stack-form">
+      <div class="field">
+        <label for="bm-alias">Voice / Command Alias <span aria-hidden="true">*</span></label>
+        <input type="text" id="bm-alias" name="alias" placeholder="e.g. lofi or docs" required maxlength="40" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="bm-title">Display Title <span aria-hidden="true">*</span></label>
+        <input type="text" id="bm-title" name="title" placeholder="e.g. Lo-Fi Study Stream" required maxlength="100">
+      </div>
+      <div class="field">
+        <label for="bm-url">Target URL <span aria-hidden="true">*</span></label>
+        <input type="url" id="bm-url" name="url" placeholder="https://www.youtube.com/watch?v=..." required>
+      </div>
+      <div class="field">
+        <label for="bm-category">Category</label>
+        <select id="bm-category" name="category">
+          <option value="music">Music</option>
+          <option value="web">Web Shortcut</option>
+          <option value="video">Video</option>
+          <option value="productivity">Productivity</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Shortcut</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="library-heading">
+    <div class="panel-head">
+      <h2 id="library-heading">Saved Library ({{ bookmarks|length }})</h2>
+      <div class="filter-links">
+        <a href="{{ url_for('media_library', category='all') }}" class="chip {% if selected_category == 'all' %}chip-active{% endif %}">All</a>
+        <a href="{{ url_for('media_library', category='music') }}" class="chip {% if selected_category == 'music' %}chip-active{% endif %}">Music</a>
+        <a href="{{ url_for('media_library', category='web') }}" class="chip {% if selected_category == 'web' %}chip-active{% endif %}">Web</a>
+      </div>
+    </div>
+
+    {% if bookmarks %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alias</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Plays</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for bm in bookmarks %}
+              <tr>
+                <td><code>{{ bm.alias }}</code></td>
+                <td><a href="{{ bm.url }}" target="_blank" rel="noopener" class="text-link">{{ bm.title }}</a></td>
+                <td><span class="badge badge-info">{{ bm.category }}</span></td>
+                <td>{{ bm.play_count }}</td>
+                <td>
+                  <form action="{{ url_for('remove_media', bookmark_id=bm.id) }}" method="POST">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No bookmarks found for this category.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
