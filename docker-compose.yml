@@ -1,0 +1,26 @@
+services:
+  voxmind-web:
+    build: .
+    container_name: voxmind-web
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:-voxmind_prod_secret_change_me}
+      FLASK_DEBUG: "false"
+      PORT: "5000"
+      VOXMIND_DB_PATH: /app/data/voxmind.db
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_TRANSCRIBE_MODEL: ${GEMINI_TRANSCRIBE_MODEL:-gemini-3.5-transcribe}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      NEWS_API_KEY: ${NEWS_API_KEY:-}
+      NEWS_COUNTRY: ${NEWS_COUNTRY:-in}
+      OPEN_BROWSER_LINKS: "false"
+    volumes:
+      - voxmind_data:/app/data
+
+volumes:
+  voxmind_data:
