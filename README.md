@@ -197,9 +197,25 @@ VoxMind is containerized and ready for single-command local or cloud deployment:
 | :--- | :--- | :--- |
 | `open github` | `WEB_OPEN` | Resolves saved bookmark or domain and returns/opens URL |
 | `play skyfall` | `MEDIA_PLAY` | Looks up saved media stream, increments play counter, launches track |
-| `news` / `tech news` | `NEWS` | Fetches top headlines via NewsAPI (supports category filtering) |
+| `news` / `tech news` | `NEWS` | Fetches live headlines via NewsAPI or Google News RSS fallback |
 | `remind me to deploy API` | `NOTE_CREATE` | Creates a persistent task in `notes_tasks` |
 | `list tasks` | `NOTE_LIST` | Summarizes current pending tasks ordered by priority |
 | `calculate (48 * 12) / 3` | `MATH` | Evaluates arithmetic safely via Python AST parser |
 | `system status` | `SYSTEM_INFO` | Reports host OS, Python runtime, CPU, and memory usage |
-| `Explain REST vs GraphQL` | `AI_QUERY` | Sends multi-turn context to OpenAI GPT (or reports offline mode) |
+| `Explain REST vs GraphQL` | `AI_QUERY` | Sends multi-turn context to Google Gemini / OpenAI (or reports offline mode) |
+
+---
+
+## Screenshots (Sample Preview)
+
+### Command Console (Voice & AI Assistant)
+![VoxMind Command Console](./docs/screenshots/command-console.jpg)
+
+### Media & Web Shortcuts Manager
+![VoxMind Media and Web Shortcuts](./docs/screenshots/media-shortcuts.png)
+
+### Execution History Ledger
+![VoxMind Execution History](./docs/screenshots/execution-history.jpg)
+
+### Settings & Audit Telemetry
+![VoxMind Settings and Audit](./docs/screenshots/settings-audit.png)
